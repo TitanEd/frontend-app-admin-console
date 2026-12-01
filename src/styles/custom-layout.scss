@@ -185,3 +185,543 @@ body:has(> .tels-announcements) .sidebar-container {
     color: inherit !important;
   }
 }
+
+// Disabled role names in the Roles and Permissions table (PermissionTable: Course Editor /
+// Course Auditor) use Paragon's text-gray-200. In dark mode that token is #374151 on the
+// #111827 page (~1.72:1) — nearly invisible. Use text-muted (#9CA3AF) so they still look
+// disabled but remain readable. Not set in custom_admin-console.scss; override here.
+html[data-paragon-theme-variant="dark"] .tels-custom-admin-console .permission-table .text-center.text-gray-200,
+html[data-paragon-theme-variant="dark"] .tels-custom-admin-console .permission-table .text-center.text-gray-200 span {
+  color: var(--pgn-color-text-muted) !important;
+}
+
+// "See full documentation" (RolesPermissions alert Hyperlink): h5 line-height alone is ~20px;
+// pad so the click target meets the 24px minimum.
+.tels-custom-admin-console .authz-module .alert a.h5 {
+  min-height: 24px;
+  padding-block: 0.125rem;
+  box-sizing: border-box;
+}
+
+// ---------------------------------------------------------------------------
+// Admin-console phone/tablet polish — TitanEd SCSS only.
+// Measured DOM: Container → .container-fluid; title flex .d-flex.align-items-center
+// .flex-column-sm (Bootstrap .align-items-center is !important in layer paragon);
+// filters are .pgn__hstack (not .pgn__stack). Overrides must live in @layer paragon.
+// ---------------------------------------------------------------------------
+
+.tels-custom-admin-console {
+  // UI-77: breadcrumb on assign-role — one line; parent ellipsis, spacer, current.
+  .pgn__breadcrumb {
+    max-width: 100%;
+    text-align: left;
+
+    ol {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      margin-bottom: 0;
+      padding-left: 0;
+    }
+
+    .list-inline-item:not(.active):not([role="presentation"]) {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      a {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 100%;
+      }
+    }
+
+    .list-inline-item[role="presentation"] {
+      flex: 0 0 auto;
+      margin-inline: 0.25rem;
+    }
+
+    .list-inline-item.active {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+
+  // UI-76: tabs — left-aligned with content; no inner scrollbars; More… after tabs.
+  .authz-module .pgn__tabs.nav-tabs {
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    height: auto;
+    max-height: none;
+    padding-inline: var(--pgn-spacing-spacer-5, 3rem);
+
+    .pgn__tab_more,
+    .pgn__tab_more.nav-link {
+      margin-inline-start: 0.5rem;
+      flex: 0 0 auto;
+    }
+  }
+
+  // UI-78: data tables — scroll inside the wrapper; readable cell min width.
+  .authz-module .pgn__data-table-wrapper,
+  .authz-module .pgn__data-table-container {
+    overflow-x: auto;
+    position: relative;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .authz-module .pgn__data-table {
+    width: max-content;
+    min-width: 100%;
+
+    th,
+    td,
+    .pgn__data-table-cell-wrap {
+      min-width: 7rem;
+      max-width: none;
+    }
+
+    th {
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .tels-custom-admin-console {
+    .authz-module .pgn__tabs.nav-tabs {
+      padding-inline: var(--pgn-spacing-spacer-3, 1rem) !important;
+    }
+
+    .authz-module .tab-content > .tab-pane,
+    .authz-module .tab-content > .active {
+      padding-inline: var(--pgn-spacing-spacer-3, 1rem) !important;
+    }
+  }
+}
+
+// Beat Bootstrap !important utilities (.align-items-center, .col-md-7 width, .mw-xs).
+@layer paragon {
+  .tels-custom-admin-console {
+    // UI-74: AuthZTitle — Paragon Container defaults to .container-fluid (not .container).
+    // Title + action live under .row > .col-md-7 > .d-flex.align-items-center.flex-column-sm
+    // (and/or a sibling actions col). .align-items-center is !important; override here.
+    .container-fluid.bg-light-100:has(> .pgn__breadcrumb),
+    .container-fluid.bg-light-100:has(> .row h2.text-primary),
+    .container.bg-light-100:has(> .pgn__breadcrumb),
+    .container.bg-light-100:has(> .row h2.text-primary) {
+      max-width: none;
+      width: 100%;
+      text-align: left;
+
+      > .row {
+        display: flex;
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        column-gap: 1rem;
+        row-gap: 0.5rem;
+
+        // Escape Bootstrap .col-md-7 (7/12) so the header can use the full row.
+        > .col-md-7,
+        > .col-12.col-md-7,
+        > [class*="col-md-7"],
+        > [class*="col-"] {
+          max-width: 100% !important;
+          width: 100% !important;
+          flex: 1 1 100%;
+          padding-left: 0;
+          padding-right: 0;
+        }
+
+        // Title flex: beat .align-items-center { align-items: center !important }
+        // and authz .flex-column-sm (column through 768px).
+        .d-flex.align-items-center.flex-column-sm,
+        .d-flex.align-items-center {
+          align-items: flex-start !important;
+          width: 100%;
+          text-align: left;
+
+          h2.text-primary {
+            text-align: left;
+          }
+
+          > .btn,
+          > .btn.btn-primary {
+            width: auto;
+            white-space: nowrap;
+          }
+        }
+      }
+    }
+
+    // Tablet+: AuthZTitle splits title (col-md-7) and actions (col-md-5) — the
+    // common .row must stay one nowrap flex row from 576px (not only md/768).
+    // Unlayered Bootstrap .row { flex-wrap: wrap } / .col-12 { width: 100% }
+    // beat @layer without !important; authz .flex-column-sm is column through
+    // Paragon max-width-sm (768px). Cover in-flex button and sibling-col button.
+    @media (min-width: 576px) {
+      .container-fluid.bg-light-100:has(> .pgn__breadcrumb),
+      .container-fluid.bg-light-100:has(> .row h2.text-primary),
+      .container.bg-light-100:has(> .pgn__breadcrumb),
+      .container.bg-light-100:has(> .row h2.text-primary) {
+        > .row {
+          flex-direction: row !important;
+          flex-wrap: nowrap !important;
+          align-items: center !important;
+          justify-content: flex-start;
+
+          > .col-md-7,
+          > .col-12.col-md-7,
+          > [class*="col-md-7"],
+          > [class*="col-"]:first-child {
+            flex: 1 1 auto !important;
+            max-width: none !important;
+            width: auto !important;
+            min-width: 0;
+            margin-bottom: 0 !important;
+          }
+
+          // Sole / full-bleed title col (button inside the flex): span 100%.
+          > .col-md-7:only-child,
+          > [class*="col-md-7"]:only-child,
+          > [class*="col-"]:only-child {
+            flex: 1 1 100% !important;
+            max-width: 100% !important;
+            width: 100% !important;
+          }
+
+          // Sibling actions col: hug content, pin to the right edge.
+          > [class*="col-"]:last-child:not(:first-child) {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            max-width: none !important;
+            margin-left: auto;
+            margin-inline-start: auto;
+          }
+
+          .d-flex.align-items-center.flex-column-sm,
+          .d-flex.align-items-center {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            justify-content: flex-start;
+            align-items: center !important;
+
+            > h2.text-primary {
+              flex: 1 1 auto;
+              min-width: 0;
+            }
+
+            > .btn,
+            > .btn.btn-primary {
+              flex: 0 0 auto;
+              width: auto;
+              max-width: none;
+              margin-left: auto;
+              margin-inline-start: auto;
+              white-space: nowrap;
+            }
+          }
+
+          > [class*="col-"]:last-child {
+            .pgn__hstack,
+            .pgn__vstack,
+            .pgn__stack {
+              flex-direction: row !important;
+              flex-wrap: nowrap !important;
+              justify-content: flex-end;
+              align-items: center;
+              width: auto;
+              margin-left: 0;
+              margin-inline-start: 0;
+            }
+
+            .btn {
+              flex: 0 0 auto;
+              width: auto;
+              white-space: nowrap;
+            }
+          }
+        }
+      }
+    }
+
+    // Phones (R3): one 16px L/R edge for title, Assign Role, tabs, content card.
+    // Measured: H2/button at 4px (container 16px − unlayered .row negative gutter),
+    // tabs at 16px, card ~14px. Page container owns the side padding; header row/col
+    // and tabs drop nested side padding/margins; card margin 0 — nothing at 0px.
+    @media (max-width: 575.98px) {
+      .p-5.container-fluid {
+        padding-left: var(--pgn-spacing-spacer-3, 1rem) !important;
+        padding-right: var(--pgn-spacing-spacer-3, 1rem) !important;
+      }
+
+      .container-fluid.bg-light-100:has(> .pgn__breadcrumb),
+      .container-fluid.bg-light-100:has(> .row h2.text-primary),
+      .container.bg-light-100:has(> .pgn__breadcrumb),
+      .container.bg-light-100:has(> .row h2.text-primary) {
+        padding-left: var(--pgn-spacing-spacer-3, 1rem) !important;
+        padding-right: var(--pgn-spacing-spacer-3, 1rem) !important;
+
+        > .row {
+          flex-direction: column !important;
+          flex-wrap: nowrap !important;
+          align-items: stretch !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+          padding-left: 0 !important;
+          padding-right: 0 !important;
+
+          > .col-md-7,
+          > .col-12.col-md-7,
+          > [class*="col-md-7"],
+          > [class*="col-"] {
+            flex: 1 1 auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-bottom: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            margin-inline: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+          }
+
+          .d-flex.align-items-center.flex-column-sm,
+          .d-flex.align-items-center {
+            flex-direction: column !important;
+            flex-wrap: nowrap !important;
+            align-items: stretch !important;
+            justify-content: flex-start;
+            width: 100%;
+            max-width: 100%;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+
+            > h2.text-primary {
+              flex: 0 1 auto;
+              min-width: 0;
+              width: 100%;
+            }
+
+            > .btn,
+            > .btn.btn-primary {
+              flex: 0 0 auto;
+              width: 100% !important;
+              max-width: 100% !important;
+              margin-left: 0 !important;
+              margin-right: 0 !important;
+              margin-inline: 0 !important;
+            }
+          }
+
+          > [class*="col-"]:last-child {
+            width: 100% !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+
+            .pgn__hstack,
+            .pgn__vstack,
+            .pgn__stack {
+              width: 100%;
+              max-width: 100%;
+              flex-direction: column !important;
+              align-items: stretch;
+              justify-content: flex-start;
+              margin-left: 0 !important;
+              margin-right: 0 !important;
+              margin-inline: 0 !important;
+              padding-left: 0 !important;
+              padding-right: 0 !important;
+            }
+
+            .btn {
+              width: 100% !important;
+              max-width: 100% !important;
+              margin-left: 0 !important;
+              margin-right: 0 !important;
+              margin-inline: 0 !important;
+            }
+          }
+        }
+      }
+
+      // Tabs strip: no nested side inset/margin — shared edge comes from spacer-3
+      // below (same 16px as .p-5.container-fluid). Overrides Bootstrap .px-5.
+      .authz-module .pgn__tabs.nav-tabs {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: var(--pgn-spacing-spacer-3, 1rem) !important;
+        padding-right: var(--pgn-spacing-spacer-3, 1rem) !important;
+      }
+
+      .authz-module .tab-content > .tab-pane,
+      .authz-module .tab-content > .active {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: var(--pgn-spacing-spacer-3, 1rem) !important;
+        padding-right: var(--pgn-spacing-spacer-3, 1rem) !important;
+      }
+
+      // White content card: flush to the tab-pane’s 16px edge (no side margin).
+      .authz-module .pgn__data-table-wrapper,
+      .authz-module .pgn__data-table-container,
+      .authz-module .pgn__card {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+    }
+
+    // UI-75: TableControlBar filters — live DOM uses .pgn__hstack (Stack horizontal),
+    // .pgn__dropdown.no-caret-dropdown (not .pgn__stack / .dropdown alone).
+    // Pack left (no space-between / ml-auto) so Role does not drift on tablet.
+    .authz-module .authz-table-control-bar > .pgn__hstack.flex-wrap,
+    .authz-module .authz-table-control-bar > .pgn__hstack.pgn__stack-gap--2 {
+      justify-content: flex-start !important;
+      align-items: stretch;
+      gap: 0.5rem !important;
+      row-gap: 0.5rem;
+      column-gap: 0.5rem;
+
+      > * {
+        display: flex;
+        align-items: stretch;
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-left: 0 !important;
+        margin-inline-start: 0 !important;
+        margin-right: 0 !important;
+        margin-inline-end: 0 !important;
+      }
+
+      .form-group,
+      .pgn__form-group {
+        margin-bottom: 0;
+        margin-left: 0 !important;
+        margin-inline-start: 0 !important;
+        flex: 0 1 auto;
+        min-width: min(16rem, 100%);
+      }
+
+      .form-control,
+      .pgn__form-control-decorator-group {
+        height: 100%;
+        min-height: 2.75rem;
+      }
+
+      .pgn__dropdown.no-caret-dropdown,
+      .pgn__dropdown.filters,
+      .dropdown.no-caret-dropdown,
+      .dropdown.filters {
+        display: flex;
+        align-items: stretch;
+        flex: 0 0 auto;
+        margin-left: 0 !important;
+        margin-inline-start: 0 !important;
+
+        > .dropdown-toggle,
+        > .btn {
+          display: inline-flex;
+          align-items: center;
+          height: 100%;
+          min-height: 2.75rem;
+        }
+      }
+    }
+
+    // Tablet: one wrapping row; keep controls packed start, equal height.
+    @media (min-width: 576px) {
+      .authz-module .authz-table-control-bar > .pgn__hstack.flex-wrap,
+      .authz-module .authz-table-control-bar > .pgn__hstack.pgn__stack-gap--2 {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+        align-items: stretch;
+
+        > * {
+          flex: 0 1 auto;
+          margin-left: 0 !important;
+          margin-inline-start: 0 !important;
+        }
+
+        .form-group,
+        .pgn__form-group {
+          flex: 0 1 12rem;
+          min-width: min(12rem, 100%);
+        }
+
+        .pgn__dropdown.no-caret-dropdown,
+        .pgn__dropdown.filters,
+        .dropdown.no-caret-dropdown,
+        .dropdown.filters {
+          flex: 0 0 auto;
+        }
+      }
+    }
+
+    // Phones: hstack → column; each dropdown + toggle + search full width.
+    @media (max-width: 575.98px) {
+      .authz-module .authz-table-control-bar > .pgn__hstack.flex-wrap,
+      .authz-module .authz-table-control-bar > .pgn__hstack.pgn__stack-gap--2 {
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        gap: 0.5rem !important;
+        width: 100%;
+
+        > * {
+          width: 100%;
+          max-width: 100%;
+          flex: 1 1 auto;
+          margin-left: 0 !important;
+          margin-inline-start: 0 !important;
+        }
+
+        .form-group,
+        .pgn__form-group,
+        .pgn__dropdown,
+        .pgn__dropdown.no-caret-dropdown,
+        .pgn__dropdown.filters,
+        .dropdown.no-caret-dropdown,
+        .dropdown.filters {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0;
+        }
+
+        .form-control,
+        .pgn__form-control-decorator-group,
+        .mw-xs {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+
+        .pgn__dropdown > .dropdown-toggle,
+        .pgn__dropdown > .btn,
+        .pgn__dropdown.no-caret-dropdown > .dropdown-toggle,
+        .pgn__dropdown.no-caret-dropdown > .btn,
+        .dropdown.no-caret-dropdown > .dropdown-toggle,
+        .dropdown.no-caret-dropdown > .btn {
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+    }
+  }
+}
